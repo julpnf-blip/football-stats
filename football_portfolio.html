@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon historique football · 2008–2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2236;
+    --accent: #3b82f6;
+    --accent2: #f59e0b;
+    --accent3: #ec4899;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --border: rgba(255,255,255,0.07);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 56px;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 12px; font-weight: 500; letter-spacing: .06em;
+    color: var(--muted); text-decoration: none; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(59,130,246,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(236,72,153,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(59,130,246,0.35);
+    padding: 5px 14px; border-radius: 100px; margin-bottom: 1.5rem;
+    animation: fadeUp .6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -.02em;
+    margin-bottom: 1.25rem;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--muted); max-width: 480px;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 3.5rem;
+    animation: fadeUp .7s .35s ease both;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2.6rem; font-weight: 700; line-height: 1;
+    color: var(--text);
+  }
+  .hero-stat-val.blue { color: var(--accent); }
+  .hero-stat-val.amber { color: var(--accent2); }
+  .hero-stat-val.pink { color: var(--accent3); }
+  .hero-stat-label {
+    font-size: 11px; font-weight: 500; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin-top: 4px;
+  }
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    animation: fadeUp .7s .5s ease both;
+  }
+  .hero-scroll-arrow {
+    width: 24px; height: 24px; border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+    animation: bounce 1.6s infinite;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .section-tag {
+    font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: .75rem;
+  }
+  .section-tag.pink { color: var(--accent3); }
+  .section-tag.amber { color: var(--accent2); }
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── CARDS GRID ── */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin-bottom: 3rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .stat-card:hover { border-color: rgba(59,130,246,0.3); transform: translateY(-2px); }
+  .stat-card-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2rem; font-weight: 700; color: var(--accent);
+    line-height: 1.1; margin-bottom: 4px;
+  }
+  .stat-card-val.amber { color: var(--accent2); }
+  .stat-card-val.pink  { color: var(--accent3); }
+  .stat-card-val.green { color: #34d399; }
+  .stat-card-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* ── CHART GRID ── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width: 640px) { .chart-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+  }
+  .chart-title {
+    font-size: 12px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 1rem;
+  }
+  .chart-wrap { position: relative; width: 100%; }
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    font-size: 11px; color: var(--muted); margin-bottom: 10px;
+  }
+  .legend-row span { display: flex; align-items: center; gap: 5px; }
+  .leg-sq { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── TEAMS BAR ── */
+  .team-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .team-row:last-child { border-bottom: none; }
+  .team-rank { font-size: 11px; color: var(--muted); min-width: 18px; }
+  .team-logo {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 500; color: var(--muted);
+    flex-shrink: 0; overflow: hidden;
+  }
+  .team-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .team-name { font-size: 13px; flex: 1; }
+  .team-bar-bg {
+    flex: 2; height: 5px; background: var(--bg3);
+    border-radius: 3px; overflow: hidden;
+  }
+  .team-bar { height: 100%; border-radius: 3px; background: var(--accent); }
+  .team-count { font-size: 12px; font-weight: 500; color: var(--muted); min-width: 28px; text-align: right; }
+
+  /* ── MAP ── */
+  #section-map { padding: 0 0 6rem; max-width: 1100px; margin: 0 auto; }
+  #section-map-inner { padding: 0 2rem; }
+  #map {
+    width: 100%; height: 580px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* ── BIG SCORES ── */
+  .scores-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .score-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color .2s;
+  }
+  .score-card:hover { border-color: rgba(59,130,246,0.3); }
+  .score-badge {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 15px; font-weight: 700;
+    padding: 6px 12px; border-radius: 8px;
+    min-width: 64px; text-align: center; flex-shrink: 0;
+    background: rgba(59,130,246,0.15); color: #93c5fd;
+  }
+  .score-badge.fem { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+  .score-info-match { font-size: 13px; font-weight: 500; }
+  .score-info-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center; padding: 2rem;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounce {
+    0%,100% { transform: rotate(45deg) translateY(0); }
+    50%      { transform: rotate(45deg) translateY(5px); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* Leaflet dark override */
+  .leaflet-popup-content-wrapper {
+    background: #1a2236 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5) !important;
+  }
+  .leaflet-popup-tip { background: #1a2236 !important; }
+  .leaflet-popup-close-button { color: #64748b !important; }
+  .leaflet-control-zoom a {
+    background: #1a2236 !important; color: #f1f5f9 !important;
+    border-color: rgba(255,255,255,0.1) !important;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚽ Football Tracker</div>
+  <div class="nav-links">
+    <a href="#stats">Stats</a>
+    <a href="#carte">Carte</a>
+    <a href="#feminin">Féminin</a>
+    <a href="#scores">Scores</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Historique personnel · 2008 – 2026</div>
+  <h1>307 matchs.<br><span>Une passion.</span></h1>
+  <p class="hero-sub">Du Parc des Princes à Anfield, 18 ans de tribunes, de photos et de déplacements.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-val blue">307</div>
+      <div class="hero-stat-label">Matchs vus</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val amber">1 016</div>
+      <div class="hero-stat-label">Buts marqués</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val pink">130</div>
+      <div class="hero-stat-label">Équipes différentes</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val" style="color:#34d399">18</div>
+      <div class="hero-stat-label">Années de suivi</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="hero-scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- STATS GENERALES -->
+<section id="stats">
+  <div class="section-tag">Vue d'ensemble</div>
+  <h2>Les chiffres clés</h2>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-card-val blue">271</div><div class="stat-card-label">Matchs masculins</div></div>
+    <div class="stat-card"><div class="stat-card-val pink">35</div><div class="stat-card-label">Matchs féminins</div></div>
+    <div class="stat-card"><div class="stat-card-val amber">3,3</div><div class="stat-card-label">Buts par match</div></div>
+    <div class="stat-card"><div class="stat-card-val green">201</div><div class="stat-card-label">Matchs au Parc</div></div>
+    <div class="stat-card"><div class="stat-card-val" style="color:#a78bfa">51</div><div class="stat-card-label">Matchs en 2025</div></div>
+    <div class="stat-card"><div class="stat-card-val" style="color:#fb923c">14-0</div><div class="stat-card-label">Score record vu</div></div>
+  </div>
+
+  <div class="chart-grid reveal">
+    <div class="chart-card">
+      <div class="chart-title">Comment j'assiste aux matchs</div>
+      <div class="legend-row" id="leg-raison"></div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="raisonChart" role="img" aria-label="Tribune 161, Photo 113, Presse 25, Parcage 5, JRI 2">Tribune:161, Photo:113, Presse:25, Parcage:5, JRI:2</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Matchs par année</div>
+      <div class="chart-wrap" style="height:252px">
+        <canvas id="yearChart" role="img" aria-label="Évolution des matchs de 2008 à 2026">2008:3 2017:17 2018:31 2019:30 2025:51</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid reveal" style="margin-top:20px">
+    <div class="chart-card">
+      <div class="chart-title">Compétitions masculines</div>
+      <div class="legend-row" id="leg-comp"></div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="compChart" role="img" aria-label="L1:138 LDC:42 L2:36 CDF:20 autres">L1:138 LDC:42 L2:36 CDF:20</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 12 clubs masculins</div>
+      <div id="teamsMasc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARTE -->
+<section id="section-map" style="max-width:100%;padding:0 0 6rem">
+  <div style="max-width:1100px;margin:0 auto;padding:0 2rem">
+    <div class="section-tag amber">Géographie</div>
+    <h2>Où suis-je allé ?</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem;font-size:14px">Taille des bulles proportionnelle au nombre de matchs · Zoom pour voir les logos des clubs</p>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;padding:0 2rem">
+    <div id="map"></div>
+  </div>
+</section>
+
+<!-- FEMININ -->
+<section id="feminin">
+  <div class="section-tag pink">Football féminin</div>
+  <h2>35 matchs, une section à part entière</h2>
+
+  <div class="chart-grid reveal">
+    <div class="chart-card">
+      <div class="chart-title">Compétitions féminines</div>
+      <div class="legend-row" id="leg-compf"></div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="compFemChart" role="img" aria-label="LDC-F:18 D1F:9 Amical-F:4 Autres:4">LDC-F:18 D1F:9 Amical-F:4</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top clubs féminins</div>
+      <div id="teamsFem"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORES -->
+<section id="scores">
+  <div class="section-tag">Records personnels</div>
+  <h2>Top 10 des matchs les plus prolifiques</h2>
+  <div class="scores-grid reveal">
+    <div class="score-card"><div class="score-badge fem">0-14</div><div><div class="score-info-match">GPSO Issy vs PSG-F</div><div class="score-info-meta">D1F · 14/11/2020</div></div></div>
+    <div class="score-card"><div class="score-badge fem">11-0</div><div><div class="score-info-match">PSG-F vs OM-F</div><div class="score-info-meta">D1F · 18/01/2020</div></div></div>
+    <div class="score-card"><div class="score-badge">9-0</div><div><div class="score-info-match">PSG vs Guingamp</div><div class="score-info-meta">L1 · 19/01/2019</div></div></div>
+    <div class="score-card"><div class="score-badge">7-2</div><div><div class="score-info-match">PSG vs Haifa</div><div class="score-info-meta">LDC · 25/10/2022</div></div></div>
+    <div class="score-card"><div class="score-badge">5-4</div><div><div class="score-info-match">PSG vs Bayern Munich</div><div class="score-info-meta">LDC · 28/04/2026</div></div></div>
+    <div class="score-card"><div class="score-badge">8-0</div><div><div class="score-info-match">PSG vs Dijon</div><div class="score-info-meta">L1 · 17/01/2018</div></div></div>
+    <div class="score-card"><div class="score-badge">7-1</div><div><div class="score-info-match">PSG vs Celtic</div><div class="score-info-meta">LDC · 22/11/2017</div></div></div>
+    <div class="score-card"><div class="score-badge">7-1</div><div><div class="score-info-match">PSG vs Monaco</div><div class="score-info-meta">L1 · 15/04/2018</div></div></div>
+    <div class="score-card"><div class="score-badge">6-0</div><div><div class="score-info-match">Fleury-F vs Guingamp-F</div><div class="score-info-meta">D1F · 27/05/2023</div></div></div>
+    <div class="score-card"><div class="score-badge">5-3</div><div><div class="score-info-match">PSG vs Tottenham</div><div class="score-info-meta">LDC · 26/11/2025</div></div></div>
+  </div>
+</section>
+
+<footer>
+  Données personnelles · 307 matchs · 2008–2026 · Généré avec Claude
+</footer>
+
+<script>
+/* ── CHARTS ── */
+const raisonLabels = ['Tribune','Photo','Presse','Parcage','JRI'];
+const raisonData   = [161,113,25,5,2];
+const raisonColors = ['#3b82f6','#f59e0b','#34d399','#ef4444','#a78bfa'];
+
+const compMascLbl  = ['Ligue 1','LDC','Ligue 2','Coupe de France','Éq. de France','Autres'];
+const compMascData = [138,42,36,20,7,28];
+const compMascClrs = ['#3b82f6','#34d399','#f59e0b','#ef4444','#60a5fa','#6b7280'];
+
+const compFemLbl   = ['LDC-F','D1F','Amical-F','Autres'];
+const compFemData  = [18,9,4,4];
+const compFemClrs  = ['#ec4899','#f472b6','#fbcfe8','#db2777'];
+
+function buildLegend(id, labels, colors, data) {
+  const el = document.getElementById(id);
+  labels.forEach((l,i) => {
+    const s = document.createElement('span');
+    s.innerHTML = `<span class="leg-sq" style="background:${colors[i]}"></span>${l} (${data[i]})`;
+    el.appendChild(s);
+  });
+}
+buildLegend('leg-raison', raisonLabels, raisonColors, raisonData);
+buildLegend('leg-comp', compMascLbl, compMascClrs, compMascData);
+buildLegend('leg-compf', compFemLbl, compFemClrs, compFemData);
+
+new Chart(document.getElementById('raisonChart'), {
+  type: 'doughnut',
+  data: { labels: raisonLabels, datasets: [{ data: raisonData, backgroundColor: raisonColors, borderWidth: 2, borderColor: '#0a0e1a' }] },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, cutout:'62%' }
+});
+
+new Chart(document.getElementById('yearChart'), {
+  type: 'bar',
+  data: {
+    labels: ['08','12','13','17','18','19','20','21','22','23','24','25','26'],
+    datasets: [{ data:[3,1,1,17,31,30,12,19,38,45,40,51,18], backgroundColor:'#3b82f6', borderRadius:4 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ grid:{display:false}, ticks:{color:'#64748b',font:{size:10}}, border:{color:'rgba(255,255,255,0.07)'} },
+      y:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#64748b',font:{size:10}}, border:{color:'rgba(255,255,255,0.07)'} }
+    }
+  }
+});
+
+new Chart(document.getElementById('compChart'), {
+  type: 'doughnut',
+  data: { labels: compMascLbl, datasets: [{ data: compMascData, backgroundColor: compMascClrs, borderWidth: 2, borderColor:'#0a0e1a' }] },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, cutout:'62%' }
+});
+
+new Chart(document.getElementById('compFemChart'), {
+  type: 'doughnut',
+  data: { labels: compFemLbl, datasets: [{ data: compFemData, backgroundColor: compFemClrs, borderWidth: 2, borderColor:'#0a0e1a' }] },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, cutout:'62%' }
+});
+
+/* ── TEAMS ── */
+const teamsMasc = [
+  {name:'PSG',count:197,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
+  {name:'PFC',count:27,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
+  {name:'RAF',count:25,logo:''},
+  {name:'OL',count:12,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Olympique_Lyonnais.svg/60px-Olympique_Lyonnais.svg.png'},
+  {name:'Monaco',count:12,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/e/ea/AS_Monaco_FC.svg/60px-AS_Monaco_FC.svg.png'},
+  {name:'Nice',count:11,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/OGC_Nice_logo.svg/60px-OGC_Nice_logo.svg.png'},
+  {name:'Lille',count:11,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/LOSC_Lille_2011_logo.svg/60px-LOSC_Lille_2011_logo.svg.png'},
+  {name:'OM',count:10,logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Olympique_Marseille_logo.svg/60px-Olympique_Marseille_logo.svg.png'},
+  {name:'Strasbourg',count:10,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/9/91/Racing_Club_de_Strasbourg_Alsace.svg/60px-Racing_Club_de_Strasbourg_Alsace.svg.png'},
+  {name:'Red Star',count:9,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/6/61/Logo_Red_Star_FC.svg/60px-Logo_Red_Star_FC.svg.png'},
+];
+const teamsFem = [
+  {name:'PSG-F',count:20,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
+  {name:'PFC-F',count:9,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
+  {name:'RAF-F',count:4,logo:''},
+  {name:'OL-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Olympique_Lyonnais.svg/60px-Olympique_Lyonnais.svg.png'},
+  {name:'Real Madrid-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/60px-Real_Madrid_CF.svg.png'},
+  {name:'Bayern Munich-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/60px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png'},
+  {name:'Chelsea-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/60px-Chelsea_FC.svg.png'},
+];
+
+function buildTeams(id, teams, barColor) {
+  const el = document.getElementById(id);
+  const max = teams[0].count;
+  teams.forEach((t,i) => {
+    const row = document.createElement('div');
+    row.className = 'team-row';
+    const init = t.name.slice(0,2).toUpperCase();
+    row.innerHTML = `
+      <span class="team-rank">${i+1}</span>
+      <span class="team-logo">${t.logo ? `<img src="${t.logo}" alt="${t.name}" onerror="this.parentElement.textContent='${init}'">` : init}</span>
+      <span class="team-name">${t.name}</span>
+      <span class="team-bar-bg"><span class="team-bar" style="width:${Math.round(t.count/max*100)}%;background:${barColor}"></span></span>
+      <span class="team-count">${t.count}</span>`;
+    el.appendChild(row);
+  });
+}
+buildTeams('teamsMasc', teamsMasc, '#3b82f6');
+buildTeams('teamsFem',  teamsFem,  '#ec4899');
+
+/* ── LEAFLET MAP ── */
+const stades = [
+  {name:'Parc des Princes',city:'Paris',clubs:'PSG',matchs:201,lat:48.8414,lon:2.2530,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
+  {name:'Charlety',city:'Paris',clubs:'PFC / PFC-F',matchs:32,lat:48.8160,lon:2.3490,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
+  {name:'Jean-Bouin',city:'Paris',clubs:'PSG-F / PFC',matchs:23,lat:48.8448,lon:2.2534,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
+  {name:'Stade de France',city:'Saint-Denis',clubs:'France / Finales',matchs:14,lat:48.9244,lon:2.3601,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/5/53/FFF.svg/60px-FFF.svg.png'},
+  {name:'Paul Lignon',city:'Millau',clubs:'RAF',matchs:22,lat:44.0997,lon:3.0773,logo:''},
+  {name:'Bauer',city:'Saint-Ouen',clubs:'Red Star',matchs:8,lat:48.9100,lon:2.3300,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/6/61/Logo_Red_Star_FC.svg/60px-Logo_Red_Star_FC.svg.png'},
+  {name:'Pierre Mauroy',city:'Lille',clubs:'Lille / OL',matchs:3,lat:50.6120,lon:3.1302,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/LOSC_Lille_2011_logo.svg/60px-LOSC_Lille_2011_logo.svg.png'},
+  {name:'Geoffroy-Guichard',city:'Saint-Étienne',clubs:'ASSE',matchs:2,lat:45.4606,lon:4.3903,logo:''},
+  {name:'Ornano',city:'Caen',clubs:'Caen',matchs:1,lat:49.1803,lon:-0.3706,logo:''},
+  {name:'Licorne',city:'Amiens',clubs:'Amiens',matchs:1,lat:49.8897,lon:2.2954,logo:''},
+  {name:'Hainaut',city:'Valenciennes',clubs:'Valenciennes',matchs:1,lat:50.3574,lon:3.5239,logo:''},
+  {name:'Robert Bobin',city:'Bondoufle',clubs:'Fleury-F',matchs:1,lat:48.6080,lon:2.3840,logo:''},
+  {name:'Duvauchelle',city:'Créteil',clubs:'Créteil',matchs:2,lat:48.7744,lon:2.4665,logo:''},
+  {name:'Defense Arena',city:'Paris La Défense',clubs:'France 98',matchs:1,lat:48.8960,lon:2.2290,logo:''},
+  {name:'Meinau',city:'Strasbourg',clubs:'Strasbourg',matchs:1,lat:48.5600,lon:7.7250,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/9/91/Racing_Club_de_Strasbourg_Alsace.svg/60px-Racing_Club_de_Strasbourg_Alsace.svg.png'},
+  {name:'Abbe Deschamps',city:'Auxerre',clubs:'Auxerre',matchs:1,lat:47.7980,lon:3.5710,logo:''},
+  {name:'Anfield',city:'Liverpool (UK)',clubs:'Liverpool',matchs:1,lat:53.4308,lon:-2.9608,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/60px-Liverpool_FC.svg.png'},
+  {name:'Sévérac / Le Trauc',city:'Millau (RAF-F)',clubs:'RAF-F',matchs:3,lat:44.3230,lon:2.9600,logo:''},
+  {name:'Villeneuve-d\'Ascq',city:'Villeneuve-d\'Ascq',clubs:'Lille',matchs:1,lat:50.6230,lon:3.1420,logo:''},
+  {name:'Abbe Deschamps',city:'Auxerre',clubs:'Auxerre / Monaco',matchs:1,lat:47.8000,lon:3.5650,logo:''},
+  {name:'Louis Dior',city:'Granville',clubs:'Granville',matchs:1,lat:48.8370,lon:-1.5990,logo:''},
+];
+
+const maxM = Math.max(...stades.map(s=>s.matchs));
+function bubbleColor(m) {
+  const t = Math.sqrt(m/maxM);
+  return `rgb(${Math.round(59+t*160)},${Math.round(130-t*100)},${Math.round(246-t*210)})`;
+}
+function bubbleR(m) { return 7 + Math.sqrt(m/maxM)*34; }
+
+const map = L.map('map').setView([46.8, 2.5], 5);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO', subdomains:'abcd', maxZoom:19
+}).addTo(map);
+
+const logoMarkers = [];
+
+stades.forEach(s => {
+  const circle = L.circleMarker([s.lat, s.lon], {
+    radius: bubbleR(s.matchs),
+    fillColor: bubbleColor(s.matchs), fillOpacity: 0.85,
+    color:'white', weight: 2
+  });
+  circle.bindPopup(`
+    <div style="font-family:'DM Sans',sans-serif;min-width:160px">
+      ${s.logo ? `<img src="${s.logo}" style="width:32px;height:32px;object-fit:contain;float:right;margin-left:8px" onerror="this.style.display='none'">` : ''}
+      <div style="font-weight:600;font-size:13px;margin-bottom:2px;color:#f1f5f9">${s.name}</div>
+      <div style="font-size:11px;color:#64748b;margin-bottom:6px">${s.city}</div>
+      <div style="font-size:14px;font-weight:700;color:${bubbleColor(s.matchs)}">${s.matchs} match${s.matchs>1?'s':''}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:3px">${s.clubs}</div>
+    </div>`, { maxWidth:220 });
+  circle.addTo(map);
+  logoMarkers.push({ circle, data:s, lm:null, added:false });
+});
+
+function refreshLogos() {
+  const zoom = map.getZoom();
+  logoMarkers.forEach(item => {
+    if (!item.data.logo) return;
+    if (zoom >= 8) {
+      if (!item.added) {
+        const sz = Math.max(26, Math.min(50, bubbleR(item.data.matchs)*1.5));
+        const icon = L.divIcon({
+          html:`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:#1a2236;border:2px solid ${bubbleColor(item.data.matchs)};overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="${item.data.logo}" style="width:${sz-8}px;height:${sz-8}px;object-fit:contain" onerror="this.parentElement.style.display='none'"></div>`,
+          iconSize:[sz,sz], iconAnchor:[sz/2,sz/2], className:''
+        });
+        item.lm = L.marker([item.data.lat, item.data.lon], {icon, interactive:false}).addTo(map);
+        item.added = true;
+      }
+    } else {
+      if (item.added && item.lm) { map.removeLayer(item.lm); item.lm=null; item.added=false; }
+    }
+  });
+}
+map.on('zoomend', refreshLogos);
+
+const legend = L.control({position:'bottomright'});
+legend.onAdd = function() {
+  const d = L.DomUtil.create('div');
+  d.style.cssText = 'background:#1a2236;color:#94a3b8;padding:10px 14px;border-radius:10px;font-size:11px;font-family:sans-serif;border:1px solid rgba(255,255,255,0.1);line-height:2';
+  d.innerHTML = [1,10,55,201].map(v => {
+    const r = Math.round(bubbleR(Math.min(v,maxM)));
+    return `<div style="display:flex;align-items:center;gap:8px"><span style="width:${r}px;height:${r}px;border-radius:50%;background:${bubbleColor(v)};display:inline-block;flex-shrink:0"></span>${v} match${v>1?'s':''}</div>`;
+  }).join('') + '<div style="color:#475569;font-size:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">Zoom ≥ 8 → logos clubs</div>';
+  return d;
+};
+legend.addTo(map);
+
+/* ── SCROLL REVEAL ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
