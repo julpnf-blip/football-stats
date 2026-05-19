@@ -487,25 +487,25 @@ new Chart(document.getElementById('compFemChart'), {
 
 /* ── TEAMS ── */
 const teamsMasc = [
-  {name:'PSG',count:197,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
-  {name:'PFC',count:27,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
+  {name:'PSG',count:197,logo:'https://media.api-sports.io/football/teams/85.png'},
+  {name:'PFC',count:27,logo:'https://media.api-sports.io/football/teams/167.png'},
   {name:'RAF',count:25,logo:''},
-  {name:'OL',count:12,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Olympique_Lyonnais.svg/60px-Olympique_Lyonnais.svg.png'},
-  {name:'Monaco',count:12,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/e/ea/AS_Monaco_FC.svg/60px-AS_Monaco_FC.svg.png'},
-  {name:'Nice',count:11,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/OGC_Nice_logo.svg/60px-OGC_Nice_logo.svg.png'},
-  {name:'Lille',count:11,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/LOSC_Lille_2011_logo.svg/60px-LOSC_Lille_2011_logo.svg.png'},
-  {name:'OM',count:10,logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Olympique_Marseille_logo.svg/60px-Olympique_Marseille_logo.svg.png'},
-  {name:'Strasbourg',count:10,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/9/91/Racing_Club_de_Strasbourg_Alsace.svg/60px-Racing_Club_de_Strasbourg_Alsace.svg.png'},
-  {name:'Red Star',count:9,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/6/61/Logo_Red_Star_FC.svg/60px-Logo_Red_Star_FC.svg.png'},
+  {name:'OL',count:12,logo:'https://media.api-sports.io/football/teams/80.png'},
+  {name:'Monaco',count:12,logo:'https://media.api-sports.io/football/teams/91.png'},
+  {name:'Nice',count:11,logo:'https://media.api-sports.io/football/teams/84.png'},
+  {name:'Lille',count:11,logo:'https://media.api-sports.io/football/teams/79.png'},
+  {name:'OM',count:10,logo:'https://media.api-sports.io/football/teams/81.png'},
+  {name:'Strasbourg',count:10,logo:'https://media.api-sports.io/football/teams/95.png'},
+  {name:'Red Star',count:9,logo:'https://media.api-sports.io/football/teams/1104.png'},
 ];
 const teamsFem = [
-  {name:'PSG-F',count:20,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
-  {name:'PFC-F',count:9,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
+  {name:'PSG-F',count:20,logo:'https://media.api-sports.io/football/teams/85.png'},
+  {name:'PFC-F',count:9,logo:'https://media.api-sports.io/football/teams/167.png'},
   {name:'RAF-F',count:4,logo:''},
-  {name:'OL-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Olympique_Lyonnais.svg/60px-Olympique_Lyonnais.svg.png'},
-  {name:'Real Madrid-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/60px-Real_Madrid_CF.svg.png'},
-  {name:'Bayern Munich-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/60px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png'},
-  {name:'Chelsea-F',count:2,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/60px-Chelsea_FC.svg.png'},
+  {name:'OL-F',count:2,logo:'https://media.api-sports.io/football/teams/80.png'},
+  {name:'Real Madrid-F',count:2,logo:'https://media.api-sports.io/football/teams/541.png'},
+  {name:'Bayern Munich-F',count:2,logo:'https://media.api-sports.io/football/teams/157.png'},
+  {name:'Chelsea-F',count:2,logo:'https://media.api-sports.io/football/teams/49.png'},
 ];
 
 function buildTeams(id, teams, barColor) {
@@ -527,29 +527,58 @@ function buildTeams(id, teams, barColor) {
 buildTeams('teamsMasc', teamsMasc, '#3b82f6');
 buildTeams('teamsFem',  teamsFem,  '#ec4899');
 
+/* ── LOGOS (API-Football CDN + fallback inline SVG) ── */
+const LOGOS = {
+  'PSG':          'https://media.api-sports.io/football/teams/85.png',
+  'PFC':          'https://media.api-sports.io/football/teams/167.png',
+  'Red Star':     'https://media.api-sports.io/football/teams/1104.png',
+  'OL':           'https://media.api-sports.io/football/teams/80.png',
+  'Monaco':       'https://media.api-sports.io/football/teams/91.png',
+  'Nice':         'https://media.api-sports.io/football/teams/84.png',
+  'Lille':        'https://media.api-sports.io/football/teams/79.png',
+  'OM':           'https://media.api-sports.io/football/teams/81.png',
+  'Strasbourg':   'https://media.api-sports.io/football/teams/95.png',
+  'Rennes':       'https://media.api-sports.io/football/teams/94.png',
+  'Nantes':       'https://media.api-sports.io/football/teams/83.png',
+  'Bordeaux':     'https://media.api-sports.io/football/teams/77.png',
+  'ASSE':         'https://media.api-sports.io/football/teams/76.png',
+  'Lens':         'https://media.api-sports.io/football/teams/826.png',
+  'Reims':        'https://media.api-sports.io/football/teams/93.png',
+  'Auxerre':      'https://media.api-sports.io/football/teams/778.png',
+  'Caen':         'https://media.api-sports.io/football/teams/524.png',
+  'Amiens':       'https://media.api-sports.io/football/teams/998.png',
+  'Valenciennes': 'https://media.api-sports.io/football/teams/528.png',
+  'Liverpool':    'https://media.api-sports.io/football/teams/40.png',
+  'Bayern Munich':'https://media.api-sports.io/football/teams/157.png',
+  'Real Madrid':  'https://media.api-sports.io/football/teams/541.png',
+  'Chelsea':      'https://media.api-sports.io/football/teams/49.png',
+  'Dortmund':     'https://media.api-sports.io/football/teams/165.png',
+  'Barcelone':    'https://media.api-sports.io/football/teams/529.png',
+  'France':       'https://media.api-sports.io/football/teams/2.png',
+};
+
 /* ── LEAFLET MAP ── */
 const stades = [
-  {name:'Parc des Princes',city:'Paris',clubs:'PSG',matchs:201,lat:48.8414,lon:2.2530,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
-  {name:'Charlety',city:'Paris',clubs:'PFC / PFC-F',matchs:32,lat:48.8160,lon:2.3490,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/8/80/Paris_FC_logo.svg/60px-Paris_FC_logo.svg.png'},
-  {name:'Jean-Bouin',city:'Paris',clubs:'PSG-F / PFC',matchs:23,lat:48.8448,lon:2.2534,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/60px-Paris_Saint-Germain_F.C..svg.png'},
-  {name:'Stade de France',city:'Saint-Denis',clubs:'France / Finales',matchs:14,lat:48.9244,lon:2.3601,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/5/53/FFF.svg/60px-FFF.svg.png'},
-  {name:'Paul Lignon',city:'Millau',clubs:'RAF',matchs:22,lat:44.0997,lon:3.0773,logo:''},
-  {name:'Bauer',city:'Saint-Ouen',clubs:'Red Star',matchs:8,lat:48.9100,lon:2.3300,logo:'https://upload.wikimedia.org/wikipedia/fr/thumb/6/61/Logo_Red_Star_FC.svg/60px-Logo_Red_Star_FC.svg.png'},
-  {name:'Pierre Mauroy',city:'Lille',clubs:'Lille / OL',matchs:3,lat:50.6120,lon:3.1302,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/LOSC_Lille_2011_logo.svg/60px-LOSC_Lille_2011_logo.svg.png'},
-  {name:'Geoffroy-Guichard',city:'Saint-Étienne',clubs:'ASSE',matchs:2,lat:45.4606,lon:4.3903,logo:''},
-  {name:'Ornano',city:'Caen',clubs:'Caen',matchs:1,lat:49.1803,lon:-0.3706,logo:''},
-  {name:'Licorne',city:'Amiens',clubs:'Amiens',matchs:1,lat:49.8897,lon:2.2954,logo:''},
-  {name:'Hainaut',city:'Valenciennes',clubs:'Valenciennes',matchs:1,lat:50.3574,lon:3.5239,logo:''},
-  {name:'Robert Bobin',city:'Bondoufle',clubs:'Fleury-F',matchs:1,lat:48.6080,lon:2.3840,logo:''},
-  {name:'Duvauchelle',city:'Créteil',clubs:'Créteil',matchs:2,lat:48.7744,lon:2.4665,logo:''},
-  {name:'Defense Arena',city:'Paris La Défense',clubs:'France 98',matchs:1,lat:48.8960,lon:2.2290,logo:''},
-  {name:'Meinau',city:'Strasbourg',clubs:'Strasbourg',matchs:1,lat:48.5600,lon:7.7250,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/9/91/Racing_Club_de_Strasbourg_Alsace.svg/60px-Racing_Club_de_Strasbourg_Alsace.svg.png'},
-  {name:'Abbe Deschamps',city:'Auxerre',clubs:'Auxerre',matchs:1,lat:47.7980,lon:3.5710,logo:''},
-  {name:'Anfield',city:'Liverpool (UK)',clubs:'Liverpool',matchs:1,lat:53.4308,lon:-2.9608,logo:'https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/60px-Liverpool_FC.svg.png'},
-  {name:'Sévérac / Le Trauc',city:'Millau (RAF-F)',clubs:'RAF-F',matchs:3,lat:44.3230,lon:2.9600,logo:''},
-  {name:'Villeneuve-d\'Ascq',city:'Villeneuve-d\'Ascq',clubs:'Lille',matchs:1,lat:50.6230,lon:3.1420,logo:''},
-  {name:'Abbe Deschamps',city:'Auxerre',clubs:'Auxerre / Monaco',matchs:1,lat:47.8000,lon:3.5650,logo:''},
-  {name:'Louis Dior',city:'Granville',clubs:'Granville',matchs:1,lat:48.8370,lon:-1.5990,logo:''},
+  {name:'Parc des Princes',   city:'Paris',              clubs:'PSG',              matchs:201, lat:48.8414, lon:2.2530,  logo:LOGOS['PSG']},
+  {name:'Charlety',           city:'Paris',              clubs:'PFC / PFC-F',      matchs:32,  lat:48.8160, lon:2.3490,  logo:LOGOS['PFC']},
+  {name:'Jean-Bouin',         city:'Paris',              clubs:'PSG-F / PFC',      matchs:23,  lat:48.8448, lon:2.2610,  logo:LOGOS['PSG']},
+  {name:'Stade de France',    city:'Saint-Denis',        clubs:'France / Finales', matchs:14,  lat:48.9244, lon:2.3601,  logo:LOGOS['France']},
+  {name:'Paul Lignon',        city:'Millau',             clubs:'RAF',              matchs:22,  lat:44.0997, lon:3.0773,  logo:''},
+  {name:'Bauer',              city:'Saint-Ouen',         clubs:'Red Star',         matchs:8,   lat:48.9100, lon:2.3300,  logo:LOGOS['Red Star']},
+  {name:'Pierre Mauroy',      city:'Lille',              clubs:'Lille / OL',       matchs:3,   lat:50.6120, lon:3.1302,  logo:LOGOS['Lille']},
+  {name:'Geoffroy-Guichard',  city:'Saint-Étienne',      clubs:'ASSE',             matchs:2,   lat:45.4606, lon:4.3903,  logo:LOGOS['ASSE']},
+  {name:'Ornano',             city:'Caen',               clubs:'Caen',             matchs:1,   lat:49.1803, lon:-0.3706, logo:LOGOS['Caen']},
+  {name:'Licorne',            city:'Amiens',             clubs:'Amiens',           matchs:1,   lat:49.8897, lon:2.2954,  logo:LOGOS['Amiens']},
+  {name:'Hainaut',            city:'Valenciennes',       clubs:'Valenciennes',     matchs:1,   lat:50.3574, lon:3.5239,  logo:LOGOS['Valenciennes']},
+  {name:'Robert Bobin',       city:'Bondoufle',          clubs:'Fleury-F',         matchs:1,   lat:48.6080, lon:2.3840,  logo:''},
+  {name:'Duvauchelle',        city:'Créteil',            clubs:'Créteil',          matchs:2,   lat:48.7744, lon:2.4665,  logo:''},
+  {name:'Defense Arena',      city:'Paris La Défense',   clubs:'France 98',        matchs:1,   lat:48.8960, lon:2.2290,  logo:LOGOS['France']},
+  {name:'Meinau',             city:'Strasbourg',         clubs:'Strasbourg',       matchs:1,   lat:48.5600, lon:7.7250,  logo:LOGOS['Strasbourg']},
+  {name:'Abbe Deschamps',     city:'Auxerre',            clubs:'Auxerre / Monaco', matchs:2,   lat:47.7980, lon:3.5710,  logo:LOGOS['Auxerre']},
+  {name:'Anfield',            city:'Liverpool (UK)',     clubs:'Liverpool',        matchs:1,   lat:53.4308, lon:-2.9608, logo:LOGOS['Liverpool']},
+  {name:'Sévérac / Le Trauc', city:'Millau (RAF-F)',     clubs:'RAF-F',            matchs:3,   lat:44.3230, lon:2.9600,  logo:''},
+  {name:'Pierre Mauroy',      city:'Villeneuve-d\'Ascq', clubs:'Lille / OL',       matchs:1,   lat:50.6230, lon:3.1420,  logo:LOGOS['Lille']},
+  {name:'Louis Dior',         city:'Granville',          clubs:'Granville',        matchs:1,   lat:48.8370, lon:-1.5990, logo:''},
 ];
 
 const maxM = Math.max(...stades.map(s=>s.matchs));
@@ -588,7 +617,7 @@ function refreshLogos() {
   const zoom = map.getZoom();
   logoMarkers.forEach(item => {
     if (!item.data.logo) return;
-    if (zoom >= 8) {
+    if (zoom >= 6) {
       if (!item.added) {
         const sz = Math.max(26, Math.min(50, bubbleR(item.data.matchs)*1.5));
         const icon = L.divIcon({
@@ -612,7 +641,7 @@ legend.onAdd = function() {
   d.innerHTML = [1,10,55,201].map(v => {
     const r = Math.round(bubbleR(Math.min(v,maxM)));
     return `<div style="display:flex;align-items:center;gap:8px"><span style="width:${r}px;height:${r}px;border-radius:50%;background:${bubbleColor(v)};display:inline-block;flex-shrink:0"></span>${v} match${v>1?'s':''}</div>`;
-  }).join('') + '<div style="color:#475569;font-size:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">Zoom ≥ 8 → logos clubs</div>';
+  }).join('') + '<div style="color:#475569;font-size:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px">Zoom ≥ 6 → logos clubs</div>';
   return d;
 };
 legend.addTo(map);
